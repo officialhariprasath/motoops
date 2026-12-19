@@ -18,9 +18,14 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ token:
     });
 
     const contentType = res.headers.get("content-type") || "";
-    const data = contentType.includes("application/json")
-      ? await res.json()
-      : { message: await res.text() };
+    if (!contentType.includes("application/json")) {
+      return NextResponse.json(
+        { message: "Verification is temporarily unavailable. Try again." },
+        { status: 503 }
+      );
+    }
+
+    const data = await res.json();
 
     return NextResponse.json(data, {
       status: res.status,

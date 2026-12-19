@@ -33,9 +33,14 @@ export async function POST(req: NextRequest) {
     });
 
     const contentType = backendRes.headers.get("content-type") || "";
-    const data = contentType.includes("application/json")
-      ? await backendRes.json()
-      : { message: await backendRes.text() };
+    if (!contentType.includes("application/json")) {
+      return NextResponse.json(
+        { message: "Session is temporarily unavailable. Try again." },
+        { status: 503 }
+      );
+    }
+
+    const data = await backendRes.json();
 
     if (!backendRes.ok) {
       const response = NextResponse.json(
